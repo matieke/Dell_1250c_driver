@@ -1,0 +1,143 @@
+*PPD-Adobe: "4.3"
+*%
+*% CUPS PPD for Dell 1250c Color Laser Printer (HBPLv1)
+*%
+*FormatVersion: "4.3"
+*FileVersion: "1.0"
+*LanguageVersion: English
+*LanguageEncoding: ISOLatin1
+*PCFileName: "DELL1250.PPD"
+*Manufacturer: "Dell"
+*Product: "(Dell 1250c Color Printer)"
+*ModelName: "Dell 1250c"
+*ShortNickName: "Dell 1250c"
+*NickName: "Dell 1250c HBPLv1"
+*1284DeviceID: "MFG:Dell;MDL:1250c;CMD:HBPL;CLS:PRINTER;DES:Dell 1250c Color Printer;"
+*cupsVersion: 2.0
+*cupsModelNumber: 1250
+*cupsManualCopies: False
+*cupsFilter: "application/vnd.cups-pdf 0 dell1250c-filter"
+*cupsFilter: "application/vnd.cups-postscript 0 dell1250c-filter"
+*LanguageLevel: "3"
+*ColorDevice: True
+*DefaultColorSpace: CMYK
+*FileSystem: False
+*Throughput: "12"
+*LandscapeOrientation: Plus90
+*TTRasterizer: Type42
+
+*% Hardware margins (points: ~9pt left/right, ~12pt top/bottom)
+*HWMargins: 9 12 9 12
+*VariablePaperSize: True
+*MaxMediaWidth: 612
+*MaxMediaHeight: 1008
+*NonUIOrderDependency: 135 AnySetup *CustomPageSize
+*CustomPageSize True: "pop pop pop pop pop"
+*ParamCustomPageSize Width: 1 points 216 612
+*ParamCustomPageSize Height: 2 points 360 1008
+*ParamCustomPageSize Orientation: 3 int 0 0
+*ParamCustomPageSize WidthOffset: 4 points 0 0
+*ParamCustomPageSize HeightOffset: 5 points 0 0
+
+*OpenUI *PageSize/Page Size: PickOne
+*OrderDependency: 10 AnySetup *PageSize
+*DefaultPageSize: Letter
+*PageSize Letter/US Letter (8.5x11 in): "<</PageSize[612 792]/ImagingBBox null>>setpagedevice"
+*PageSize Legal/US Legal (8.5x14 in): "<</PageSize[612 1008]/ImagingBBox null>>setpagedevice"
+*PageSize A4/A4 (210x297 mm): "<</PageSize[595 842]/ImagingBBox null>>setpagedevice"
+*PageSize A5/A5 (148x210 mm): "<</PageSize[420 595]/ImagingBBox null>>setpagedevice"
+*PageSize B5/B5 JIS (182x257 mm): "<</PageSize[516 729]/ImagingBBox null>>setpagedevice"
+*PageSize Executive/Executive (7.25x10.5 in): "<</PageSize[522 756]/ImagingBBox null>>setpagedevice"
+*PageSize Folio/Folio (8.5x13 in): "<</PageSize[612 936]/ImagingBBox null>>setpagedevice"
+*PageSize Env10/#10 Envelope (4.125x9.5 in): "<</PageSize[297 684]/ImagingBBox null>>setpagedevice"
+*PageSize EnvMonarch/Monarch Envelope (3.875x7.5 in): "<</PageSize[279 540]/ImagingBBox null>>setpagedevice"
+*PageSize EnvC5/C5 Envelope (162x229 mm): "<</PageSize[459 649]/ImagingBBox null>>setpagedevice"
+*PageSize EnvDL/DL Envelope (110x220 mm): "<</PageSize[312 624]/ImagingBBox null>>setpagedevice"
+*CloseUI: *PageSize
+
+*OpenUI *PageRegion/Page Region: PickOne
+*OrderDependency: 10 AnySetup *PageRegion
+*DefaultPageRegion: Letter
+*PageRegion Letter/US Letter (8.5x11 in): "<</PageSize[612 792]/ImagingBBox null>>setpagedevice"
+*PageRegion Legal/US Legal (8.5x14 in): "<</PageSize[612 1008]/ImagingBBox null>>setpagedevice"
+*PageRegion A4/A4 (210x297 mm): "<</PageSize[595 842]/ImagingBBox null>>setpagedevice"
+*PageRegion A5/A5 (148x210 mm): "<</PageSize[420 595]/ImagingBBox null>>setpagedevice"
+*PageRegion B5/B5 JIS (182x257 mm): "<</PageSize[516 729]/ImagingBBox null>>setpagedevice"
+*PageRegion Executive/Executive (7.25x10.5 in): "<</PageSize[522 756]/ImagingBBox null>>setpagedevice"
+*PageRegion Folio/Folio (8.5x13 in): "<</PageSize[612 936]/ImagingBBox null>>setpagedevice"
+*PageRegion Env10/#10 Envelope (4.125x9.5 in): "<</PageSize[297 684]/ImagingBBox null>>setpagedevice"
+*PageRegion EnvMonarch/Monarch Envelope (3.875x7.5 in): "<</PageSize[279 540]/ImagingBBox null>>setpagedevice"
+*PageRegion EnvC5/C5 Envelope (162x229 mm): "<</PageSize[459 649]/ImagingBBox null>>setpagedevice"
+*PageRegion EnvDL/DL Envelope (110x220 mm): "<</PageSize[312 624]/ImagingBBox null>>setpagedevice"
+*CloseUI: *PageRegion
+
+*DefaultImageableArea: Letter
+*ImageableArea Letter: "9 12 603 780"
+*ImageableArea Legal: "9 12 603 996"
+*ImageableArea A4: "9 12 586 830"
+*ImageableArea A5: "9 12 411 583"
+*ImageableArea B5: "9 12 507 717"
+*ImageableArea Executive: "9 12 513 744"
+*ImageableArea Folio: "9 12 603 924"
+*ImageableArea Env10: "9 12 288 672"
+*ImageableArea EnvMonarch: "9 12 270 528"
+*ImageableArea EnvC5: "9 12 450 637"
+*ImageableArea EnvDL: "9 12 303 612"
+
+*DefaultPaperDimension: Letter
+*PaperDimension Letter: "612 792"
+*PaperDimension Legal: "612 1008"
+*PaperDimension A4: "595 842"
+*PaperDimension A5: "420 595"
+*PaperDimension B5: "516 729"
+*PaperDimension Executive: "522 756"
+*PaperDimension Folio: "612 936"
+*PaperDimension Env10: "297 684"
+*PaperDimension EnvMonarch: "279 540"
+*PaperDimension EnvC5: "459 649"
+*PaperDimension EnvDL: "312 624"
+
+*OpenUI *ColorModel/Color Mode: PickOne
+*OrderDependency: 20 AnySetup *ColorModel
+*DefaultColorModel: CMYK
+*ColorModel CMYK/Color: "<</cupsColorOrder 0/cupsColorSpace 6/cupsBitsPerColor 8>>setpagedevice"
+*ColorModel Gray/Grayscale: "<</cupsColorOrder 0/cupsColorSpace 3/cupsBitsPerColor 8>>setpagedevice"
+*CloseUI: *ColorModel
+
+*OpenUI *Resolution/Resolution: PickOne
+*OrderDependency: 30 AnySetup *Resolution
+*DefaultResolution: 600dpi
+*Resolution 600dpi/600 x 600 DPI: "<</HWResolution[600 600]>>setpagedevice"
+*CloseUI: *Resolution
+
+*OpenUI *MediaType/Media Type: PickOne
+*OrderDependency: 40 AnySetup *MediaType
+*DefaultMediaType: Auto
+*MediaType Auto/Automatic: ""
+*MediaType Plain/Plain Paper: ""
+*MediaType Thick/Thick / Bond: ""
+*MediaType LightweightCard/Lightweight Card: ""
+*MediaType LightweightGlossyCard/Lightweight Glossy Card: ""
+*MediaType Labels/Labels: ""
+*MediaType Envelope/Envelope: ""
+*MediaType Recycled/Recycled Paper: ""
+*MediaType PlainSide2/Plain Paper (Side 2): ""
+*MediaType ThickSide2/Thick / Bond (Side 2): ""
+*MediaType LightweightCardSide2/Lightweight Card (Side 2): ""
+*MediaType LightweightGlossyCardSide2/Lightweight Glossy Card (Side 2): ""
+*MediaType RecycledSide2/Recycled Paper (Side 2): ""
+*CloseUI: *MediaType
+
+*DefaultFont: Courier
+*Font Courier: Standard "(001.007S)" Standard ROM
+*Font Courier-Bold: Standard "(001.007S)" Standard ROM
+*Font Courier-BoldOblique: Standard "(001.007S)" Standard ROM
+*Font Courier-Oblique: Standard "(001.007S)" Standard ROM
+*Font Helvetica: Standard "(001.006S)" Standard ROM
+*Font Helvetica-Bold: Standard "(001.007S)" Standard ROM
+*Font Helvetica-BoldOblique: Standard "(001.007S)" Standard ROM
+*Font Helvetica-Oblique: Standard "(001.006S)" Standard ROM
+*Font Times-Bold: Standard "(001.007S)" Standard ROM
+*Font Times-BoldItalic: Standard "(001.009S)" Standard ROM
+*Font Times-Italic: Standard "(001.007S)" Standard ROM
+*Font Times-Roman: Standard "(001.007S)" Standard ROM

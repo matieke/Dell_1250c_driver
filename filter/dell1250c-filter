@@ -1,0 +1,121 @@
+#!/bin/sh
+# CUPS filter for Dell 1250c (HBPLv1)
+# Usage: dell1250c-filter job-id user title copies options [filename]
+
+set -eu
+
+if [ "$#" -lt 5 ] || [ "$#" -gt 6 ]; then
+    echo "ERROR: Usage: $0 job-id user title copies options [file]" >&2
+    exit 1
+fi
+
+JOB_ID="$1"
+USER_NAME="$2"
+JOB_TITLE="$3"
+COPIES="$4"
+OPTIONS="$5"
+INPUT_FILE="${6:-}"
+
+# Locate dell1250c-hbpl binary (next to filter, /usr/local/bin, or /usr/bin)
+SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
+if [ -x "/usr/local/bin/dell1250c-hbpl" ]; then
+    HBPL_BIN="/usr/local/bin/dell1250c-hbpl"
+elif [ -x "/usr/bin/dell1250c-hbpl" ]; then
+    HBPL_BIN="/usr/bin/dell1250c-hbpl"
+elif [ -x "$SELF_DIR/../bin/dell1250c-hbpl" ]; then
+    HBPL_BIN="$SELF_DIR/../bin/dell1250c-hbpl"
+else
+    HBPL_BIN="dell1250c-hbpl"
+fi
+
+# Defaults
+PAGE_SIZE="Letter"
+COLOR_MODEL="CMYK"
+MEDIA_TYPE="Auto"
+
+# Read defaults from PPD if CUPS set $PPD
+if [ -n "${PPD:-}" ] && [ -r "$PPD" ]; then
+    ppd_ps="$(awk '/^\*DefaultPageSize:/ {print $2; exit}' "$PPD" || true)"
+    ppd_cm="$(awk '/^\*DefaultColorModel:/ {print $2; exit}' "$PPD" || true)"
+    ppd_mt="$(awk '/^\*DefaultMediaType:/ {print $2; exit}' "$PPD" || true)"
+    [ -n "$ppd_ps" ] && PAGE_SIZE="$ppd_ps"
+    [ -n "$ppd_cm" ] && COLOR_MODEL="$ppd_cm"
+    [ -n "$ppd_mt" ] && MEDIA_TYPE="$ppd_mt"
+fi
+
+# Parse CUPS job options ($5)
+for opt in $OPTIONS; do
+    case "$opt" in
+        PageSize=*)   PAGE_SIZE="${opt#PageSize=}" ;;
+        media=*)      PAGE_SIZE="${opt#media=}" ;;
+        ColorModel=*) COLOR_MODEL="${opt#ColorModel=}" ;;
+        ColorMode=*)  COLOR_MODEL="${opt#ColorMode=}" ;;
+        MediaType=*)  MEDIA_TYPE="${opt#MediaType=}" ;;
+    esac
+done
+
+# Map PageSize to 600dpi pixel geometry (-gWxH)
+GS_GEOM=""
+case "$PAGE_SIZE" in
+    Letter|letter)       GS_GEOM="5100x6600" ;;
+    Legal|legal)         GS_GEOM="5100x8400" ;;
+    A4|a4)               GS_GEOM="4961x7016" ;;
+    Executive|executive) GS_GEOM="4350x6300" ;;
+    Env10|COM10|env10)   GS_GEOM="2475x5700" ;;
+    EnvMonarch|Monarch)  GS_GEOM="2325x4500" ;;
+    EnvC5|C5)            GS_GEOM="3827x5409" ;;
+    EnvDL|DL)            GS_GEOM="2599x5197" ;;
+    B5|JISB5)            GS_GEOM="4299x6071" ;;
+    A5|a5)               GS_GEOM="3496x4961" ;;
+    Folio|folio)         GS_GEOM="5100x7800" ;;
+    Custom.*)
+        # Custom.WxH in points (1 pt = 600/72 px)
+        dims="${PAGE_SIZE#Custom.}"
+        w_pt="${dims%x*}"
+        h_pt="${dims#*x}"
+        GS_GEOM="$(awk -v w="$w_pt" -v h="$h_pt" 'BEGIN {
+            printf "%dx%d", int(w * 600 / 72 + 0.5), int(h * 600 / 72 + 0.5)
+        }')"
+        ;;
+    *)
+        GS_GEOM="5100x6600"
+        ;;
+esac
+
+# Map ColorModel to Ghostscript device
+case "$COLOR_MODEL" in
+    Gray|Grayscale|gray|grayscale|Mono|mono)
+        GS_DEV="pgmraw"
+        ;;
+    *)
+        GS_DEV="pamcmyk32"
+        ;;
+esac
+
+# Map MediaType to dell1250c-hbpl -m argument
+MEDIA_CODE="0"
+case "$MEDIA_TYPE" in
+    Plain|Normal|plain)                 MEDIA_CODE="1" ;;
+    Thick|Bond|thick|bond)              MEDIA_CODE="2" ;;
+    LightweightCard|lwcard)             MEDIA_CODE="3" ;;
+    LightweightGlossyCard|lwgcard)      MEDIA_CODE="4" ;;
+    Labels|Label|labels)                MEDIA_CODE="5" ;;
+    Envelope|envelope)                  MEDIA_CODE="6" ;;
+    Recycled|recycled)                  MEDIA_CODE="7" ;;
+    PlainSide2|plain2)                  MEDIA_CODE="8" ;;
+    ThickSide2|BondSide2|thick2)        MEDIA_CODE="9" ;;
+    LightweightCardSide2|lwcard2)       MEDIA_CODE="10" ;;
+    LightweightGlossyCardSide2|lwgcard2) MEDIA_CODE="11" ;;
+    RecycledSide2|recycled2)            MEDIA_CODE="12" ;;
+    Auto|auto|"")                       MEDIA_CODE="0" ;;
+esac
+
+echo "INFO: dell1250c-filter job=$JOB_ID page=$PAGE_SIZE ($GS_GEOM) dev=$GS_DEV media=$MEDIA_CODE copies=$COPIES" >&2
+
+GS_ARGS="-q -dBATCH -dSAFER -dQUIET -dNOPAUSE -dFIXEDMEDIA -dPDFFitPage -r600x600 -g$GS_GEOM -sDEVICE=$GS_DEV -sOutputFile=-"
+
+if [ -n "$INPUT_FILE" ]; then
+    gs $GS_ARGS "$INPUT_FILE" | "$HBPL_BIN" -m "$MEDIA_CODE" -n "$COPIES" -J "$JOB_TITLE" -U "$USER_NAME"
+else
+    gs $GS_ARGS - | "$HBPL_BIN" -m "$MEDIA_CODE" -n "$COPIES" -J "$JOB_TITLE" -U "$USER_NAME"
+fi
